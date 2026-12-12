@@ -16,9 +16,11 @@ class TurnstileConfig
 {
     private const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
+    /** @var \stdClass|null */
     private static ?object $config = null;
     private static string $configPath = 'app/config/services/turnstile.json.php';
 
+    /** @return \stdClass */
     public static function get(): object
     {
         $configLoaded = self::$config !== null;
@@ -33,6 +35,12 @@ class TurnstileConfig
         }
 
         $content = \file_get_contents($configFile);
+        $unreadable = $content === false;
+        if ($unreadable) {
+            self::$config = self::defaults();
+            return self::$config;
+        }
+
         $jsonStart = \strpos(haystack: $content, needle: '{');
 
         $noJsonFound = $jsonStart === false;
@@ -44,7 +52,9 @@ class TurnstileConfig
         $json = \substr(string: $content, offset: $jsonStart);
         $decoded = \json_decode($json);
 
-        self::$config = $decoded->turnstile ?? self::defaults();
+        /** @var \stdClass $loaded */
+        $loaded = $decoded->turnstile ?? self::defaults();
+        self::$config = $loaded;
 
         return self::$config;
     }
@@ -109,6 +119,7 @@ class TurnstileConfig
         return \is_array($decoded) ? $decoded : null;
     }
 
+    /** @return \stdClass */
     private static function defaults(): object
     {
         return (object) [

@@ -27,7 +27,10 @@ class TurnstileStats extends Model
     /** @return array<int, array{form: string, outcome: string, total: string}> */
     public function summary(int $days): array
     {
-        return $this->database->prepare(sql: $this->loadSqlFile('check-summary.sql'), bindings: [':days' => $days])->resultset();
+        /** @var array<int, array{form: string, outcome: string, total: string}> $summary */
+        $summary = $this->database->prepare(sql: $this->loadSqlFile('check-summary.sql'), bindings: [':days' => $days])->resultset();
+
+        return $summary;
     }
 
     public function purgeOld(): void

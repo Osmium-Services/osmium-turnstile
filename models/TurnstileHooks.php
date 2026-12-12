@@ -14,7 +14,7 @@ class TurnstileHooks
      * form.verify: true when Cloudflare passed the visitor, false when it did not or sent no token, null when this
      * service is off or Cloudflare could not be asked (the form then relies on its own checks).
      *
-     * @param array{form: string, post: array<string, mixed>, dataSource: object} $payload
+     * @param array{form: string, post: array<string, mixed>, dataSource: \Osmium\Core\Library\OsmiumPDO} $payload
      */
     public static function verify(array $payload): ?bool
     {
@@ -45,7 +45,11 @@ class TurnstileHooks
         return TurnstileWidget::html(siteKey: (string) $config->siteKey, callbackId: \preg_replace('/[^A-Za-z0-9]/', '', (string) $payload['form']) . $count, nonce: \Osmium\Core\Security::requestNonce());
     }
 
-    /** Counting must never stop a visitor's form */
+    /**
+     * Counting must never stop a visitor's form
+     *
+     * @param \Osmium\Core\Library\OsmiumPDO $dataSource
+     */
     private static function record(object $dataSource, string $form, string $outcome): void
     {
         try {
