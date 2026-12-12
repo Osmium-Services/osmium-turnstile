@@ -14,6 +14,7 @@ require_once __DIR__ . '/../models/TurnstileWidget.php';
  */
 final class TurnstileWidgetTest extends TestCase
 {
+    /** @param array<string, string> $changes */
     private function html(array $changes = []): string
     {
         $args = \array_merge(['siteKey' => '0xKEY', 'callbackId' => 'reviews1', 'nonce' => 'abc123'], $changes);
