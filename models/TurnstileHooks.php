@@ -22,7 +22,7 @@ class TurnstileHooks
         if ($off) return null;
 
         $outcome = TurnstileConfig::check((string) ($payload['post']['cf-turnstile-response'] ?? ''));
-        self::record(dataSource: $payload['dataSource'], form: (string) ($payload['form'] ?? ''), outcome: $outcome);
+        self::record(dataSource: $payload['dataSource'], form: (string) $payload['form'], outcome: $outcome);
 
         return TurnstileOutcome::verdict($outcome);
     }
@@ -42,7 +42,7 @@ class TurnstileHooks
         static $count = 0;
         $count++;
 
-        return TurnstileWidget::html(siteKey: (string) $config->siteKey, callbackId: \preg_replace('/[^A-Za-z0-9]/', '', (string) ($payload['form'] ?? '')) . $count, nonce: \Osmium\Core\Security::requestNonce());
+        return TurnstileWidget::html(siteKey: (string) $config->siteKey, callbackId: \preg_replace('/[^A-Za-z0-9]/', '', (string) $payload['form']) . $count, nonce: \Osmium\Core\Security::requestNonce());
     }
 
     /** Counting must never stop a visitor's form */

@@ -18,16 +18,6 @@ use Osmium\Services\Turnstile\Models\TurnstileStats;
 class TurnstileController extends AdminController
 {
     private const CONFIG_FILE_PATH = 'app/config/services/turnstile.json.php';
-    private const DEFAULT_CONFIG = <<<'JSON'
-        <?php exit(); ?>
-        {
-            "turnstile": {
-                "enabled": false,
-                "siteKey": "",
-                "secretKey": ""
-            }
-        }
-        JSON;
 
     public function index(): void
     {
