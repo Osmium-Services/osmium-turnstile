@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\Turnstile\Controllers;
 
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\Turnstile\Models\TurnstileConfig;
 use Osmium\Services\Turnstile\Models\TurnstileStats;
@@ -39,7 +40,7 @@ class TurnstileController extends AdminController
         $summary = [];
 
         try {
-            $stats = new TurnstileStats($this->osmium->dataSource);
+            $stats = new TurnstileStats($this->database());
             $stats->purgeOld();
             foreach ($stats->summary(30) as $row) $summary[$row['form']][$row['outcome']] = (int) $row['total'];
         } catch (\Throwable $e) {
@@ -109,5 +110,16 @@ class TurnstileController extends AdminController
     private function isPost(): bool
     {
         return $_SERVER['REQUEST_METHOD'] === 'POST';
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) {
+            throw new \LogicException('Database is not available.');
+        }
+
+        return $database;
     }
 }
